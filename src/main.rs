@@ -19,7 +19,10 @@ impl Display for AutoDuration {
 struct Result {
     day: usize,
     author: &'static str,
-    duration: AutoDuration,
+    min_duration: AutoDuration,
+    max_duration: AutoDuration,
+    avg_duration: AutoDuration,
+    mean_duration: AutoDuration,
     part_a: usize,
     part_b: usize,
 }
@@ -29,16 +32,21 @@ fn main() {
         .par_iter()
         .map(|f| {
             let mut times = Vec::with_capacity(30);
+            times.sort();
             for _ in 0..30 {
                 let start = Instant::now();
                 f();
                 times.push(Instant::now().duration_since(start));
             }
             let (day, author, result) = f();
+
             Result {
                 day,
                 author,
-                duration: AutoDuration(*times.iter().min().unwrap()),
+                min_duration: AutoDuration(*times.iter().min().unwrap()),
+                max_duration: AutoDuration(*times.iter().max().unwrap()),
+                avg_duration: AutoDuration(times.iter().sum::<Duration>() / (times.len() as u32)),
+                mean_duration: AutoDuration(*times.get(times.len() / 2).unwrap()),
                 part_a: result.0,
                 part_b: result.1,
             }
@@ -46,7 +54,7 @@ fn main() {
         .collect::<Vec<_>>();
 
     let mut table = Table::new(&result);
-    table.with(Style::modern());
+    table.with(Style::rounded());
 
     println!("{}", table);
 }
