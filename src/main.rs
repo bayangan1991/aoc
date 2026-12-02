@@ -28,30 +28,33 @@ struct Result {
 }
 
 fn main() {
-    let result = [|| (1, "Ryan", days::day_01::exec(&read_input("01")))]
-        .par_iter()
-        .map(|f| {
-            let mut times = Vec::with_capacity(30);
-            times.sort();
-            for _ in 0..30 {
-                let start = Instant::now();
-                f();
-                times.push(Instant::now().duration_since(start));
-            }
-            let (day, author, result) = f();
+    let result = [
+        || (1, "Ryan", days::day_01::exec(&read_input("01"))),
+        || (2, "Ryan", days::day_02::exec(&read_input("02"))),
+    ]
+    .par_iter()
+    .map(|f| {
+        let mut times = Vec::with_capacity(30);
+        times.sort();
+        for _ in 0..30 {
+            let start = Instant::now();
+            f();
+            times.push(Instant::now().duration_since(start));
+        }
+        let (day, author, result) = f();
 
-            Result {
-                day,
-                author,
-                min_duration: AutoDuration(*times.iter().min().unwrap()),
-                max_duration: AutoDuration(*times.iter().max().unwrap()),
-                avg_duration: AutoDuration(times.iter().sum::<Duration>() / (times.len() as u32)),
-                mean_duration: AutoDuration(*times.get(times.len() / 2).unwrap()),
-                part_a: result.0,
-                part_b: result.1,
-            }
-        })
-        .collect::<Vec<_>>();
+        Result {
+            day,
+            author,
+            min_duration: AutoDuration(*times.iter().min().unwrap()),
+            max_duration: AutoDuration(*times.iter().max().unwrap()),
+            avg_duration: AutoDuration(times.iter().sum::<Duration>() / (times.len() as u32)),
+            mean_duration: AutoDuration(*times.get(times.len() / 2).unwrap()),
+            part_a: result.0,
+            part_b: result.1,
+        }
+    })
+    .collect::<Vec<_>>();
 
     let mut table = Table::new(&result);
     table.with(Style::rounded());
