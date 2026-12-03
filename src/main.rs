@@ -29,8 +29,10 @@ struct Result {
 
 fn main() {
     let result = [
+        // region: Exec
         || (1, "Ryan", days::day_01::exec(&read_input("01"))),
         || (2, "Ryan", days::day_02::exec(&read_input("02"))),
+        // endregion
     ]
     .par_iter()
     .map(|f| {
