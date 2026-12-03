@@ -1,3 +1,6 @@
 [tools]
 ruff = "latest"
 uv = "latest"
+
+[tasks]
+aoc = 'uv run --script scripts/add_day.py'
