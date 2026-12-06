@@ -49,7 +49,7 @@ fn try_add_numbers(
     let mut new = HashMap::new();
 
     for (_, value) in current.iter() {
-        for i in (0..9usize) {
+        for i in 0..9usize {
             let key = (*value, i);
             if !current.contains_key(&key) {
                 let result = OPERATIONS[i](*value);
