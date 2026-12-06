@@ -33,6 +33,7 @@ fn main() {
         || (1, "Ryan", days::day_01::exec(&read_input("01"))),
         || (2, "Ryan", days::day_02::exec(&read_input("02"))),
         || (3, "Ryan", days::day_03::exec(&read_input("03"))),
+        || (4, "Ryan", days::day_04::exec(&read_input("04"))),
         // endregion
     ]
     .par_iter()
