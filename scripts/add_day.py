@@ -64,6 +64,9 @@ def init_files(year: int, day: int) -> None:
     if not day_input_path.exists() and (day_input := fetch_input(year, day)):
         day_input_path.write_text(day_input)
 
+    day_sammple_path = CWD / 'inputs' / f"{day:02d}_sample"
+    day_sammple_path.touch()
+
 
 def main(year: int, day: int) -> None:
     init_files(year, day)
