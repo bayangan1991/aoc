@@ -36,8 +36,9 @@ fn main() {
         || (3, "Ryan", days::day_03::exec(&read_input("03"))),
         || (4, "Ryan", days::day_04::exec(&read_input("04"))),
         || (5, "Ryan", days::day_05::exec(&read_input("05"))),
-        || (6, "Ryan", days::day_06::exec(&read_input("06"))), //BUGGY AF
-                                                               // endregion
+        || (6, "Ryan", days::day_06::exec(&read_input("06"))),
+        || (7, "Ryan", days::day_07::exec(&read_input("07"))),
+        // endregion
     ]
     .par_iter()
     .map(|f| {
