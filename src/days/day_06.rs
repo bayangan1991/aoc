@@ -2,7 +2,7 @@ use crate::utils::grid::{Grid, Vec2};
 use itertools::Itertools;
 use std::collections::{HashMap, HashSet};
 
-pub fn exec(input: &str) -> (usize, usize) {
+pub fn exec(input: &str) -> (String, String) {
     let map: HashSet<(usize, usize)> = input
         .lines()
         .flat_map(|line| {
@@ -32,7 +32,7 @@ pub fn exec(input: &str) -> (usize, usize) {
         part_2_real(&mut grid)
     };
 
-    (part_1, part_2.x * 100 + part_2.y)
+    (part_1.to_string(), format!("{},{}", part_2.x, part_2.y))
 }
 
 fn part_2_sample(grid: &mut Grid<usize>) -> Vec2 {
@@ -194,6 +194,6 @@ mod tests {
     fn example_1() {
         let input = read_input("06_sample");
         let result = exec(&input);
-        assert_eq!(result, (6, 1222));
+        assert_eq!(result, ("6".to_string(), "12,22".to_string()));
     }
 }

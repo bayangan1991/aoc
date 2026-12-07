@@ -24,8 +24,8 @@ struct Result {
     max_duration: AutoDuration,
     avg_duration: AutoDuration,
     mean_duration: AutoDuration,
-    part_a: usize,
-    part_b: usize,
+    part_a: String,
+    part_b: String,
 }
 
 fn main() {

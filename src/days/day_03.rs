@@ -1,6 +1,6 @@
 use crate::utils::grid::{Grid, Vec2};
 
-pub fn exec(input: &str) -> (usize, usize) {
+pub fn exec(input: &str) -> (String, String) {
     let map = Grid::parse(input);
 
     let size = map.get_size();
@@ -54,7 +54,7 @@ pub fn exec(input: &str) -> (usize, usize) {
         }
     }
 
-    (part_1, part_1 + part_2)
+    (part_1.to_string(), (part_1 + part_2).to_string())
 }
 
 #[cfg(test)]
@@ -66,6 +66,6 @@ mod tests {
     fn example_1() {
         let input = read_input("03_sample");
         let result = exec(&input);
-        assert_eq!(result, (0, 6));
+        assert_eq!(result, ("0".to_string(), "6".to_string()));
     }
 }

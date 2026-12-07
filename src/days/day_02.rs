@@ -1,6 +1,6 @@
 const ORDER: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
 
-pub fn exec(input: &str) -> (usize, usize) {
+pub fn exec(input: &str) -> (String, String) {
     let mut input = input
         .chars()
         .map(|c| ORDER.iter().position(|&c2| c == c2).unwrap())
@@ -21,7 +21,7 @@ pub fn exec(input: &str) -> (usize, usize) {
 
     let part_2 = solve(&input) + (6 * zeros);
 
-    (part_1, part_2)
+    (part_1.to_string(), part_2.to_string())
 }
 
 fn solve(input: &Vec<usize>) -> usize {
@@ -52,42 +52,42 @@ mod tests {
     fn example_1() {
         let input = String::from("obbvb");
         let result = exec(&input);
-        assert_eq!(result.0, 16);
+        assert_eq!(result.0, "16".to_string());
     }
     #[test]
     fn example_2() {
         let input = String::from("roygbv");
         let result = exec(&input);
-        assert_eq!(result.0, 11);
+        assert_eq!(result.0, "11".to_string());
     }
     #[test]
     fn example_3() {
         let input = String::from("vbgyor");
         let result = exec(&input);
-        assert_eq!(result.0, 30);
+        assert_eq!(result.0, "30".to_string());
     }
     #[test]
     fn example_4() {
         let input = String::from("vvvvvv");
         let result = exec(&input);
-        assert_eq!(result.0, 35);
+        assert_eq!(result.0, "35".to_string());
     }
     #[test]
     fn example_5() {
         let input = String::from("vrvbvg");
         let result = exec(&input);
-        assert_eq!(result.1, 33);
+        assert_eq!(result.1, "33".to_string());
     }
     #[test]
     fn example_6() {
         let input = String::from("groovyyoyo");
         let result = exec(&input);
-        assert_eq!(result.1, 55);
+        assert_eq!(result.1, "55".to_string());
     }
     #[test]
     fn example_7() {
         let input = String::from("roygbvroygbvroygbv");
         let result = exec(&input);
-        assert_eq!(result.1, 103);
+        assert_eq!(result.1, "103".to_string());
     }
 }

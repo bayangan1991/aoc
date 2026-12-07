@@ -1,9 +1,9 @@
-pub fn exec(input: &str) -> (usize, usize) {
-    let part_1 = input.lines().map(substring_length).sum();
+pub fn exec(input: &str) -> (String, String) {
+    let part_1: usize = input.lines().map(substring_length).sum();
 
     let part_2 = substring_length(&input.lines().collect::<Vec<_>>().join(""));
 
-    (part_1, part_2)
+    (part_1.to_string(), part_2.to_string())
 }
 
 fn substring_length(line: &str) -> usize {
@@ -41,6 +41,6 @@ mod tests {
     fn example_1() {
         let input = read_input("04_sample");
         let result = exec(&input);
-        assert_eq!(result, (16, 0));
+        assert_eq!(result, ("16".to_string(), "29".to_string()));
     }
 }

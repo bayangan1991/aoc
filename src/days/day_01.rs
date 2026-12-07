@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-pub fn exec(input: &str) -> (usize, usize) {
+pub fn exec(input: &str) -> (String, String) {
     let items = input
         .split_whitespace()
         .map(|x| x.parse::<usize>().unwrap());
@@ -19,7 +19,7 @@ pub fn exec(input: &str) -> (usize, usize) {
     let part_1 = items[count - 1].1 * items[count - 2].1 * items[count - 3].1;
     let part_2 = items[0].1 * items[1].1 * items[2].1;
 
-    (part_1, part_2)
+    (part_1.to_string(), part_2.to_string())
 }
 
 #[cfg(test)]
@@ -31,6 +31,6 @@ mod tests {
     fn example_1() {
         let input = read_input("01_sample");
         let result = exec(&input);
-        assert_eq!(result, (186276, 193050));
+        assert_eq!(result, ("186276".to_string(), "193050".to_string()));
     }
 }

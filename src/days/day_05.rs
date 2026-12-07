@@ -13,7 +13,7 @@ const OPERATIONS: [fn(usize) -> usize; 9] = [
     |x| sub_ab(x, 0, 5), // 0->5
 ];
 
-pub fn exec(_input: &str) -> (usize, usize) {
+pub fn exec(_input: &str) -> (String, String) {
     let base: Vec<usize> = vec![0, 1, 2, 3, 4, 5, 6, 7, 8];
 
     let mut combinations: Vec<Vec<usize>> = vec![];
@@ -21,7 +21,7 @@ pub fn exec(_input: &str) -> (usize, usize) {
         combinations.extend(base.repeat(i).into_iter().permutations(i));
     }
 
-    let part_1 = combinations
+    let part_1: usize = combinations
         .iter()
         .map(|combination| {
             let mut result = 0;
@@ -40,7 +40,10 @@ pub fn exec(_input: &str) -> (usize, usize) {
         part_2.extend(new_numbers.into_iter());
     }
 
-    (part_1, part_2.values().unique().sum())
+    (
+        part_1.to_string(),
+        part_2.values().unique().sum::<usize>().to_string(),
+    )
 }
 
 fn try_add_numbers(
@@ -106,7 +109,7 @@ mod tests {
     fn example_1() {
         let input = read_input("05_sample");
         let result = exec(&input);
-        assert_eq!(result, (27059, 41879145));
+        assert_eq!(result, ("27059".to_string(), "41879145".to_string()));
     }
 
     #[test]
