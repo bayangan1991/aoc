@@ -116,18 +116,25 @@ fn create_grid(map: &HashSet<(usize, usize)>) -> Grid<usize> {
     let mut edges = HashSet::new();
     for entry in &hash_count {
         if *entry.1 == 2 {
-            corners.insert(entry.0);
+            corners.insert(*entry.0);
         } else if *entry.1 == 3 {
-            edges.insert(entry.0);
+            edges.insert(*entry.0);
         }
     }
+
+    let mut neighbours: HashMap<usize, Vec<usize>> = HashMap::new();
+    for &(from, to) in map {
+        neighbours.entry(from).or_default().push(to);
+        neighbours.entry(to).or_default().push(from);
+    }
+    let is_adjacent = |a: usize, b: usize| neighbours[&a].contains(&b);
 
     let mut grid = Grid {
         data: vec![vec![0; size]; size],
     };
 
     for corner in &corners {
-        grid.data[0][0] = **corner;
+        grid.data[0][0] = *corner;
         break;
     }
     corners.remove(&grid.data[0][0]);
@@ -136,92 +143,43 @@ fn create_grid(map: &HashSet<(usize, usize)>) -> Grid<usize> {
 
     let mut loc = Vec2 { x: 1, y: 0 };
 
-    'outer: while !corners.is_empty() || !edges.is_empty() {
+    while !corners.is_empty() || !edges.is_empty() {
         if loc.y == size {
             break;
         };
         if edges.is_empty() && corners.len() == 1 {
-            for corner in &corners {
-                grid.data[loc.y][loc.x] = **corner;
-                break 'outer;
-            }
+            grid.data[loc.y][loc.x] = *corners.iter().next().unwrap();
+            break;
         }
-        let left = if loc.x > 0 {
-            Some(grid.data[loc.y][loc.x - 1])
-        } else {
-            None
+        let left = (loc.x > 0).then(|| grid.data[loc.y][loc.x - 1]);
+        let up = (loc.y > 0).then(|| grid.data[loc.y - 1][loc.x]);
+        let anchor = left.or(up).unwrap();
+
+        let Some(new) = neighbours[&anchor].iter().copied().find(|new| {
+            !used.contains(new)
+                && match (left, up) {
+                    (Some(left), Some(up)) => is_adjacent(*new, left) && is_adjacent(*new, up),
+                    _ => corners.contains(new) || edges.contains(new),
+                }
+        }) else {
+            break;
         };
-        let up = if loc.y > 0 {
-            Some(grid.data[loc.y - 1][loc.x])
-        } else {
-            None
+
+        grid.data[loc.y][loc.x] = new;
+        used.insert(new);
+        let was_corner = corners.remove(&new);
+        edges.remove(&new);
+
+        let end_of_row = match (left, up) {
+            (Some(_), None) => was_corner,
+            (None, Some(_)) => false,
+            _ => loc.x == size - 1,
         };
-
-        let mut conn = None;
-
-        for (from, to) in map {
-            if left.is_some() {
-                if left.unwrap() == *from {
-                    conn = Some(to);
-                } else if left.unwrap() == *to {
-                    conn = Some(from);
-                }
-            } else if left.is_none() && up.is_some() {
-                if up.unwrap() == *from {
-                    conn = Some(to);
-                } else if up.unwrap() == *to {
-                    conn = Some(from);
-                }
-            }
-
-            if let Some(conn) = conn
-                && used.contains(conn)
-            {
-                continue;
-            }
-
-            match (conn, left, up) {
-                (Some(new), Some(_), None) => {
-                    if corners.remove(&new) {
-                        grid.data[loc.y][loc.x] = *new;
-                        used.insert(*new);
-                        loc.x = 0;
-                        loc.y += 1;
-                        break;
-                    } else if edges.remove(&new) {
-                        grid.data[loc.y][loc.x] = *new;
-                        used.insert(*new);
-                        loc.x += 1;
-                        break;
-                    }
-                }
-                (Some(new), None, Some(_)) => {
-                    if corners.remove(&new) || edges.remove(&new) {
-                        grid.data[loc.y][loc.x] = *new;
-                        used.insert(*new);
-                        loc.x += 1;
-                        break;
-                    }
-                }
-                (Some(new), Some(left), Some(up)) => {
-                    if (map.contains(&(*new, up)) || map.contains(&(up, *new)))
-                        && (map.contains(&(*new, left)) || map.contains(&(left, *new)))
-                    {
-                        grid.data[loc.y][loc.x] = *new;
-                        used.insert(*new);
-                        corners.remove(&new);
-                        edges.remove(&new);
-                        if loc.x == size - 1 {
-                            loc.x = 0;
-                            loc.y += 1;
-                        } else {
-                            loc.x += 1;
-                        }
-                        break;
-                    }
-                }
-                _ => {}
-            }
+        if end_of_row {
+            loc.x = 0;
+            loc.y += 1;
+        } else {
+            loc.x += 1;
         }
     }
     grid
