@@ -1,7 +1,3 @@
-pub struct Grid {
-    pub data: Vec<Vec<char>>,
-}
-
 #[derive(Debug, Eq, PartialEq, Hash, Copy, Clone)]
 pub struct Vec2<T = usize> {
     pub(crate) x: T,
@@ -29,21 +25,35 @@ impl Vec3 {
     }
 }
 
-impl Grid {
-    pub fn parse(input: &str) -> Grid {
+#[derive(Debug, PartialEq)]
+pub struct Grid<T> {
+    pub data: Vec<Vec<T>>,
+}
+
+impl Grid<char> {
+    pub fn parse(input: &str) -> Self {
+        Self::parse_with(input, |c| c)
+    }
+}
+
+impl<T: PartialEq + Copy + std::fmt::Debug> Grid<T> {
+    pub fn parse_with(input: &str, f: impl Fn(char) -> T) -> Self {
         Grid {
-            data: input.lines().map(|line| line.chars().collect()).collect(),
+            data: input
+                .lines()
+                .map(|line| line.chars().map(&f).collect())
+                .collect(),
         }
     }
 
     pub fn get_size(&self) -> Vec2 {
         Vec2 {
-            x: self.data.first().map(|line| line.len() + 1).unwrap_or(0),
+            x: self.data.first().map(|line| line.len()).unwrap_or(0),
             y: self.data.len(),
         }
     }
 
-    pub fn count_adjacent(&self, point: Vec2, find: char, include_diagonals: bool) -> usize {
+    pub fn count_adjacent(&self, point: Vec2, find: T, include_diagonals: bool) -> usize {
         let mut count = 0;
         let grid_size = self.get_size().y - 1;
         let (x, y) = point.as_tuple();
@@ -115,7 +125,7 @@ impl Grid {
         count
     }
 
-    pub fn find_one(&self, find: char) -> Option<Vec2> {
+    pub fn find_one(&self, find: T) -> Option<Vec2> {
         let (x_size, y_size) = self.get_size().as_tuple();
 
         for y in 0..y_size {
@@ -129,9 +139,88 @@ impl Grid {
         None
     }
 
-    pub fn get(&self, point: Vec2) -> Option<char> {
+    pub fn get(&self, point: Vec2) -> Option<T> {
         self.data
             .get(point.y)
             .and_then(|row| row.get(point.x).copied())
+    }
+
+    pub fn rotate(&mut self) {
+        let size = self.get_size();
+        let mut new_data: Vec<Vec<T>> = Vec::with_capacity(size.x);
+        for x in 0..size.x {
+            let mut new_row: Vec<T> = Vec::with_capacity(size.y);
+            for y in 0..size.y {
+                new_row.push(self.data[size.y - 1 - y][x]);
+            }
+            new_data.push(new_row);
+        }
+
+        self.data = new_data;
+    }
+
+    pub fn transpose(&mut self) {
+        for row in &mut self.data {
+            row.reverse();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::utils::grid::Grid;
+
+    #[test]
+    fn test_rotate_clockwise() {
+        let mut grid = Grid {
+            data: vec![
+                vec!['A', 'B', 'C'],
+                vec!['D', 'E', 'F'],
+                vec!['G', 'H', 'I'],
+            ],
+        };
+        grid.rotate();
+        assert_eq!(
+            grid,
+            Grid {
+                data: vec![
+                    vec!['G', 'D', 'A'],
+                    vec!['H', 'E', 'B'],
+                    vec!['I', 'F', 'C'],
+                ]
+            }
+        );
+        grid.rotate();
+        assert_eq!(
+            grid,
+            Grid {
+                data: vec![
+                    vec!['I', 'H', 'G'],
+                    vec!['F', 'E', 'D'],
+                    vec!['C', 'B', 'A'],
+                ]
+            }
+        );
+    }
+    #[test]
+    fn test_transpose() {
+        let mut grid = Grid {
+            data: vec![
+                vec!['A', 'B', 'C'],
+                vec!['D', 'E', 'F'],
+                vec!['G', 'H', 'I'],
+            ],
+        };
+        grid.transpose();
+        assert_eq!(
+            grid,
+            Grid {
+                data: vec![
+                    vec!['C', 'B', 'A'],
+                    vec!['F', 'E', 'D'],
+                    vec!['I', 'H', 'G'],
+                ]
+            }
+        );
     }
 }

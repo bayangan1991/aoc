@@ -19,6 +19,7 @@ impl Display for AutoDuration {
 struct Result {
     day: usize,
     author: &'static str,
+    run_count: usize,
     min_duration: AutoDuration,
     max_duration: AutoDuration,
     avg_duration: AutoDuration,
@@ -35,22 +36,28 @@ fn main() {
         || (3, "Ryan", days::day_03::exec(&read_input("03"))),
         || (4, "Ryan", days::day_04::exec(&read_input("04"))),
         || (5, "Ryan", days::day_05::exec(&read_input("05"))),
-        // endregion
+        || (6, "Ryan", days::day_06::exec(&read_input("06"))), //BUGGY AF
+                                                               // endregion
     ]
     .par_iter()
     .map(|f| {
         let mut times = Vec::with_capacity(30);
-        times.sort();
-        for _ in 0..30 {
+        let start = Instant::now();
+        let (day, author, result) = f();
+        let duration = start.elapsed().as_micros();
+
+        let run_count = 1.max(30.min(1000000 / duration)) as usize;
+
+        for _ in 0..run_count {
             let start = Instant::now();
             f();
             times.push(Instant::now().duration_since(start));
         }
-        let (day, author, result) = f();
 
         Result {
             day,
             author,
+            run_count,
             min_duration: AutoDuration(*times.iter().min().unwrap()),
             max_duration: AutoDuration(*times.iter().max().unwrap()),
             avg_duration: AutoDuration(times.iter().sum::<Duration>() / (times.len() as u32)),
