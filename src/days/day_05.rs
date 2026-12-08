@@ -1,5 +1,4 @@
-use itertools::Itertools;
-use std::collections::HashMap;
+const LIMIT: usize = 10_000;
 
 const OPERATIONS: [fn(usize) -> usize; 9] = [
     |x| x / 10,          // bksp
@@ -14,90 +13,62 @@ const OPERATIONS: [fn(usize) -> usize; 9] = [
 ];
 
 pub fn exec(_input: &str) -> (String, String) {
-    let base: Vec<usize> = vec![0, 1, 2, 3, 4, 5, 6, 7, 8];
-
-    let mut combinations: Vec<Vec<usize>> = vec![];
-    for i in 1..=3 {
-        combinations.extend(base.repeat(i).into_iter().permutations(i));
+    let mut level = vec![0];
+    let mut part_1_values = Vec::new();
+    for _ in 0..3 {
+        level = level
+            .iter()
+            .flat_map(|&x| OPERATIONS.map(|op| op(x)))
+            .collect();
+        level.sort_unstable();
+        level.dedup();
+        part_1_values.extend_from_slice(&level);
     }
+    part_1_values.sort_unstable();
+    part_1_values.dedup();
+    let part_1: usize = part_1_values.iter().sum();
 
-    let part_1: usize = combinations
-        .iter()
-        .map(|combination| {
-            let mut result = 0;
-            for i in combination {
-                result = OPERATIONS[*i](result);
-            }
-
-            result
-        })
-        .unique()
-        .sum();
-
-    let mut part_2: HashMap<(usize, usize), usize> = HashMap::from([((0, 0), 0)]);
-
-    while let Some(new_numbers) = try_add_numbers(&part_2) {
-        part_2.extend(new_numbers.into_iter());
-    }
-
-    (
-        part_1.to_string(),
-        part_2.values().unique().sum::<usize>().to_string(),
-    )
-}
-
-fn try_add_numbers(
-    current: &HashMap<(usize, usize), usize>,
-) -> Option<HashMap<(usize, usize), usize>> {
-    let mut new = HashMap::new();
-
-    for (_, value) in current.iter() {
-        for i in 0..9usize {
-            let key = (*value, i);
-            if !current.contains_key(&key) {
-                let result = OPERATIONS[i](*value);
-
-                if result < 10000 {
-                    new.insert(key, result);
-                }
+    let mut seen = vec![false; LIMIT];
+    seen[0] = true;
+    let mut stack = vec![0];
+    let mut part_2 = 0;
+    while let Some(x) = stack.pop() {
+        part_2 += x;
+        for op in OPERATIONS {
+            let y = op(x);
+            if y < LIMIT && !seen[y] {
+                seen[y] = true;
+                stack.push(y);
             }
         }
     }
 
-    if new.is_empty() { None } else { Some(new) }
+    (part_1.to_string(), part_2.to_string())
 }
 
-fn sub_ab(x: usize, a: usize, b: usize) -> usize {
-    as_base_vec(x, 10)
-        .iter()
-        .enumerate()
-        .map(|(i, x)| {
-            let size = 10usize.pow(i as u32);
-            if *x == size * a { size * b } else { *x }
-        })
-        .sum()
-}
-
-fn as_base_vec(x: usize, base: usize) -> Vec<usize> {
-    let mut x = x;
-    let mut i = 0;
-    let mut oct = vec![0].repeat(20);
-
-    while x != 0 {
-        oct[i] = x % base;
-        x /= base;
-        i += 1;
+fn sub_ab(mut x: usize, a: usize, b: usize) -> usize {
+    let mut result = 0;
+    let mut place = 1;
+    loop {
+        let digit = x % 10;
+        result += if digit == a { b } else { digit } * place;
+        x /= 10;
+        place *= 10;
+        if x == 0 {
+            return result;
+        }
     }
-
-    oct[0..i.max(1)]
-        .iter()
-        .enumerate()
-        .map(|(i, &x)| (10usize.pow(i as u32)) * x)
-        .collect()
 }
 
-fn as_oct(x: usize) -> usize {
-    as_base_vec(x, 8).iter().sum()
+fn as_oct(mut x: usize) -> usize {
+    let mut result = 0;
+    let mut place = 1;
+    while x != 0 {
+        result += (x % 8) * place;
+        x /= 8;
+        place *= 10;
+    }
+    result
 }
 
 #[cfg(test)]
