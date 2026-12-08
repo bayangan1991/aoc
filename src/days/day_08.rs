@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 fn parse(input: &str) -> (String, usize, usize) {
     let mut seed: String = String::new();
     let mut start: usize = 0;
@@ -18,18 +20,44 @@ fn parse(input: &str) -> (String, usize, usize) {
 }
 
 pub fn exec(input: &str) -> (String, String) {
-    let (mut seed, start, length) = parse(input);
+    let (seed, start, length) = parse(input);
 
-    let mut n = 0;
-    while seed.len() < start + length {
-        let substr = seed[n..n * 2 + 1].chars().rev().collect::<String>();
-        seed += &substr;
-        n += 1;
+    let part_a = solve(&seed, start, length);
+    let part_b = solve(&seed, 100000000000000 + start, length);
+
+    (part_a, part_b)
+}
+
+fn solve(seed: &str, start: usize, length: usize) -> String {
+    let mut password = String::new();
+    let mut cache = HashMap::new();
+
+    for i in start..(start + length) {
+        password += &*get_character_at(i - 1, &seed, &mut cache).to_string();
     }
 
-    let part_a = &seed[start - 1..start + length - 1];
+    password
+}
 
-    (part_a.to_string(), "".to_string())
+fn get_character_at(index: usize, seed: &str, cache: &mut HashMap<usize, char>) -> char {
+    if cache.contains_key(&index) {
+        cache[&index]
+    } else {
+        let seed_len = seed.len();
+
+        if index < seed_len {
+            let found = seed.chars().nth(index).unwrap();
+            cache.insert(index, seed.chars().nth(index).unwrap());
+            found
+        } else {
+            let step = ((1 + 8 * (index - seed_len)).isqrt() - 1) / 2;
+            let step_start = seed_len + (step * (step + 1)) / 2;
+            let offset = index - step_start;
+            let previous_index = (2 * step) - offset;
+
+            get_character_at(previous_index, seed, cache)
+        }
+    }
 }
 
 #[cfg(test)]
@@ -48,6 +76,6 @@ mod tests {
     fn example_1() {
         let input = read_input("08_sample");
         let result = exec(&input);
-        assert_eq!(result, ("dceacbed".to_string(), "".to_string()));
+        assert_eq!(result, ("dceacbed".to_string(), "edebcaac".to_string()));
     }
 }
