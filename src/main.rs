@@ -1,5 +1,4 @@
 use rayon::iter::*;
-use std::fmt::Display;
 use std::time::{Duration, Instant};
 use tabled::settings::Style;
 use tabled::settings::style::HorizontalLine;
@@ -9,22 +8,20 @@ use utils::file::read_input;
 mod days;
 mod utils;
 
-struct AutoDuration(Duration);
-impl Display for AutoDuration {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_fmt(format_args!("{:?}", self.0))
-    }
+fn fmt_duration(d: &Duration) -> String {
+    format!("{d:.2?}")
 }
 
 #[derive(Tabled)]
+#[tabled(display(Duration, "fmt_duration"))]
 struct Result {
     day: &'static str,
     author: &'static str,
     run_count: String,
-    min_duration: AutoDuration,
-    max_duration: AutoDuration,
-    avg_duration: AutoDuration,
-    mean_duration: AutoDuration,
+    min_duration: Duration,
+    max_duration: Duration,
+    avg_duration: Duration,
+    median_duration: Duration,
     part_a: String,
     part_b: String,
 }
@@ -49,56 +46,47 @@ fn main() {
         let (day, author, result) = f();
         let duration = start.elapsed().as_micros();
 
-        let run_count = 1.max(30.min(1000000 / duration)) as usize;
+        let run_count = 1.max(300.min(1000000 / duration.max(1))) as usize;
 
         for _ in 0..run_count {
             let start = Instant::now();
             f();
             times.push(Instant::now().duration_since(start));
         }
+        times.sort_unstable();
 
         Result {
             day,
             author,
             run_count: run_count.to_string(),
-            min_duration: AutoDuration(*times.iter().min().unwrap()),
-            max_duration: AutoDuration(*times.iter().max().unwrap()),
-            avg_duration: AutoDuration(times.iter().sum::<Duration>() / (times.len() as u32)),
-            mean_duration: AutoDuration(*times.get(times.len() / 2).unwrap()),
+            min_duration: times[0],
+            max_duration: times[times.len() - 1],
+            avg_duration: times.iter().sum::<Duration>() / (times.len() as u32),
+            median_duration: times[times.len() / 2],
             part_a: result.0,
             part_b: result.1,
         }
     })
     .collect::<Vec<_>>();
 
-    let sum: [u128; 4] = result
-        .iter()
-        .filter_map(|r| {
-            if r.author == "Ryan" {
-                Some([
-                    r.min_duration.0.as_nanos(),
-                    r.max_duration.0.as_nanos(),
-                    r.avg_duration.0.as_nanos(),
-                    r.mean_duration.0.as_nanos(),
-                ])
-            } else {
-                None
-            }
-        })
-        .fold([0, 0, 0, 0], |acc, r| {
-            [acc[0] + r[0], acc[1] + r[1], acc[2] + r[2], acc[3] + r[3]]
-        });
+    let total = |field: fn(&Result) -> Duration| {
+        result
+            .iter()
+            .filter(|r| r.author == "Ryan")
+            .map(field)
+            .sum::<Duration>()
+    };
 
     let subtotal = Result {
         day: "All",
         author: "Ryan",
-        run_count: "".to_string(),
-        min_duration: AutoDuration(Duration::from_nanos(sum[0] as u64)),
-        max_duration: AutoDuration(Duration::from_nanos(sum[1] as u64)),
-        avg_duration: AutoDuration(Duration::from_nanos(sum[2] as u64)),
-        mean_duration: AutoDuration(Duration::from_nanos(sum[3] as u64)),
-        part_a: "".to_string(),
-        part_b: "".to_string(),
+        run_count: String::new(),
+        min_duration: total(|r| r.min_duration),
+        max_duration: total(|r| r.max_duration),
+        avg_duration: total(|r| r.avg_duration),
+        median_duration: total(|r| r.median_duration),
+        part_a: String::new(),
+        part_b: String::new(),
     };
     result.push(subtotal);
 
