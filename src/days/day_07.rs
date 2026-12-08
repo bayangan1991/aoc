@@ -17,8 +17,8 @@ struct Instruction {
     other_b: Option<String>,
 }
 
-pub fn exec(input: &str) -> (String, String) {
-    let instructions: HashMap<String, Instruction> = input
+fn parse(input: &str) -> Vec<(String, Instruction)> {
+    input
         .lines()
         .map(|line| {
             let mut instruction_type = InstructionType::POS;
@@ -66,18 +66,20 @@ pub fn exec(input: &str) -> (String, String) {
                 },
             )
         })
-        .collect();
+        .collect()
+}
+
+pub fn exec(input: &str) -> (String, String) {
+    let all_instructions = parse(input);
+    let instructions: HashMap<String, Instruction> = all_instructions.iter().cloned().collect();
 
     let mut locations = HashMap::<String, Vec2>::new();
 
     let part_a = solve(&mut locations, "SHOVEL", &instructions);
 
-    let part_b = solve(&mut locations, "X", &instructions);
+    //let part_b = solve(&mut locations, "X", &instructions);
 
-    (
-        format!("{},{}", part_a.x, part_a.y),
-        format!("{},{}", part_b.x, part_b.y),
-    )
+    (format!("{},{}", part_a.x, part_a.y), "".to_string())
 }
 
 fn solve(
