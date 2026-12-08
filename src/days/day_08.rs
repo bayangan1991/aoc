@@ -40,8 +40,8 @@ fn solve(seed: &str, start: usize, length: usize) -> String {
 }
 
 fn get_character_at(index: usize, seed: &str, cache: &mut HashMap<usize, char>) -> char {
-    if cache.contains_key(&index) {
-        cache[&index]
+    if let Some(cached) = cache.get(&index) {
+        *cached
     } else {
         let seed_len = seed.len();
 
