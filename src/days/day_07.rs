@@ -77,9 +77,11 @@ pub fn exec(input: &str) -> (String, String) {
 
     let part_a = solve(&mut locations, "SHOVEL", &instructions);
 
-    //let part_b = solve(&mut locations, "X", &instructions);
+    let part_b = solve_linear(&all_instructions, "X")
+        .map(|p| format!("{},{}", p.x, p.y))
+        .unwrap_or_default();
 
-    (format!("{},{}", part_a.x, part_a.y), "".to_string())
+    (format!("{},{}", part_a.x, part_a.y), part_b)
 }
 
 fn solve(
@@ -142,6 +144,124 @@ fn solve(
     locations.insert(target.parse().unwrap(), loc);
 
     loc
+}
+
+const EPS: f64 = 1e-9; // Signal value ~0
+
+fn solve_linear(lines: &[(String, Instruction)], target: &str) -> Option<Vec2<i64>> {
+    // Create a column index lookup. ie (SHOVEL, 1), (X, 2), etc
+    let mut columns: HashMap<&str, usize> = HashMap::new();
+    for (name, instruction) in lines {
+        let names = [
+            Some(name.as_str()),
+            instruction.other_a.as_deref(),
+            instruction.other_b.as_deref(),
+        ];
+        for n in names.into_iter().flatten() {
+            let next = columns.len();
+            columns.entry(n).or_insert(next);
+        }
+    }
+
+    // Create the matrix that stores each equation
+    // [ 1  0  0 ... 10 20 ] A is at 10,20
+    // [ 1  0 -1 ...  5 10 ] A is +5,+10 from C
+    // [ 1 -1 -1 ...  0  0 ] A is between B and C
+    let n = columns.len();
+    let rhs_x = n;
+    let rhs_y = n + 1;
+    let mut matrix: Vec<Vec<f64>> = lines
+        .iter()
+        .map(|(name, instruction)| {
+            let mut row = vec![0.0; n + 2];
+            match instruction.instruction_type {
+                InstructionType::POS => {
+                    // FOO is at X,Y
+                    // Add one to the pivot value of FOO
+                    // Then set the rhs to the loc
+                    let loc = instruction.loc.unwrap();
+                    row[columns[name.as_str()]] += 1.0;
+                    row[rhs_x] = loc.x as f64;
+                    row[rhs_y] = loc.y as f64;
+                }
+                InstructionType::OFFSET => {
+                    // FOO is X,Y from BAR
+                    // Add one to the pivot of FOO
+                    // Minus one to pivot of BAR
+                    // Set the rhs to the offset between them
+                    let offset = instruction.offset.unwrap();
+                    row[columns[name.as_str()]] += 1.0;
+                    row[columns[instruction.other_a.as_deref().unwrap()]] -= 1.0;
+                    row[rhs_x] = offset.x as f64;
+                    row[rhs_y] = offset.y as f64;
+                }
+                InstructionType::BETWEEN => {
+                    // FOO is between BAR and BAZ
+                    // We add 2 to FOO and subtract
+                    // 1 from BAR and BAZ
+                    // the rhs remains zero
+                    row[columns[name.as_str()]] += 2.0;
+                    row[columns[instruction.other_a.as_deref().unwrap()]] -= 1.0;
+                    row[columns[instruction.other_b.as_deref().unwrap()]] -= 1.0;
+                }
+            };
+            row
+        })
+        .collect();
+
+    let mut pivot_row_for_column: Vec<Option<usize>> = vec![None; n];
+    let mut next_row = 0;
+
+    for col in 0..n {
+        if next_row == matrix.len() {
+            break; // Every row is already a pivot
+        }
+
+        // Step 1: Pick a pivot: start with the unused row with the biggest value in this column
+        let Some(best) = (next_row..matrix.len())
+            .filter(|&r| matrix[r][col].abs() > EPS)
+            .max_by(|&a, &b| matrix[a][col].abs().total_cmp(&matrix[b][col].abs()))
+        else {
+            continue; // no row has this variable left; it's a free variable
+        };
+
+        // Step 2: Move it up into place.
+        matrix.swap(next_row, best);
+
+        // Step 3: Scale so the pivot is exactly 1.
+        let pivot_value = matrix[next_row][col];
+        for value in matrix[next_row].iter_mut() {
+            *value /= pivot_value;
+        }
+
+        // Step 4: Clear this column from every other row
+        let pivot_row = matrix[next_row].clone();
+        for (r, row) in matrix.iter_mut().enumerate() {
+            let factor = row[col];
+            if r == next_row || factor.abs() <= EPS {
+                continue;
+            }
+            for (value, p) in row.iter_mut().zip(&pivot_row) {
+                *value -= factor * p;
+            }
+        }
+
+        pivot_row_for_column[col] = Some(next_row);
+        next_row += 1;
+    }
+
+    let col = *columns.get(target)?; // name doesn't exist -> None
+    let row = &matrix[pivot_row_for_column[col]?]; // no pivot -> free -> None
+
+    let depends_on_free = (0..n).any(|c| c != col && row[c].abs() > EPS);
+    if depends_on_free {
+        None
+    } else {
+        Some(Vec2 {
+            x: row[rhs_x].round() as i64,
+            y: row[rhs_y].round() as i64,
+        })
+    }
 }
 
 #[cfg(test)]
