@@ -115,6 +115,32 @@ impl<T: PartialEq + Copy + std::fmt::Debug> Grid<T> {
         count
     }
 
+    pub fn neighbours(&self, point: Vec2) -> (Option<T>, Option<T>, Option<T>, Option<T>) {
+        let (x, y) = self.get_size().as_tuple();
+        (
+            if point.y > 0 {
+                self.get(point - Vec2 { x: 0, y: 1 })
+            } else {
+                None
+            },
+            if point.x < x - 1 {
+                self.get(point + Vec2 { x: 1, y: 0 })
+            } else {
+                None
+            },
+            if point.y < y - 1 {
+                self.get(point + Vec2 { x: 0, y: 1 })
+            } else {
+                None
+            },
+            if point.x > 0 {
+                self.get(point - Vec2 { x: 1, y: 0 })
+            } else {
+                None
+            },
+        )
+    }
+
     pub fn find(&self, find: T) -> Option<Vec2> {
         let (x_size, y_size) = self.get_size().as_tuple();
 
