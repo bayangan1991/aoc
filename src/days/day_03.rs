@@ -1,4 +1,5 @@
-use crate::utils::grid::{Grid, Vec2};
+use crate::utils::grid::Grid;
+use crate::utils::vector::Vec2;
 
 pub fn exec(input: &str) -> (String, String) {
     let map = Grid::parse(input);

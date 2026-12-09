@@ -1,4 +1,4 @@
-use crate::utils::grid::Vec2;
+use crate::utils::vector::Vec2;
 use std::collections::HashMap;
 
 #[derive(Debug, Copy, Clone)]

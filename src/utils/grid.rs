@@ -1,29 +1,4 @@
-#[derive(Debug, Eq, PartialEq, Hash, Copy, Clone)]
-pub struct Vec2<T = usize> {
-    pub(crate) x: T,
-    pub(crate) y: T,
-}
-
-impl Vec2<usize> {
-    pub fn as_tuple(&self) -> (usize, usize) {
-        (self.x, self.y)
-    }
-}
-#[derive(Debug, Eq, PartialEq, Hash, Copy, Clone)]
-pub struct Vec3 {
-    pub x: usize,
-    pub y: usize,
-    pub z: usize,
-}
-
-impl Vec3 {
-    pub fn distance(&self, other: &Vec3) -> f64 {
-        ((self.x.abs_diff(other.x).pow(2)
-            + self.y.abs_diff(other.y).pow(2)
-            + self.z.abs_diff(other.z).pow(2)) as f64)
-            .sqrt()
-    }
-}
+use crate::utils::vector::Vec2;
 
 #[derive(Debug, PartialEq)]
 pub struct Grid<T> {
