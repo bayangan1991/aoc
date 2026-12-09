@@ -63,7 +63,7 @@ fn find_part_2(grid: &mut Grid<usize>, id_1: Vec2, id_2: Vec2, id_3: Vec2, find:
 
     'outer: for _ in 0..2 {
         for _ in 0..4 {
-            let loc_1 = grid.find_one(1).unwrap();
+            let loc_1 = grid.find(1).unwrap();
             offset_x = id_1.x as isize - loc_1.x as isize;
             offset_y = id_1.y as isize - loc_1.y as isize;
 
@@ -76,7 +76,7 @@ fn find_part_2(grid: &mut Grid<usize>, id_1: Vec2, id_2: Vec2, id_3: Vec2, find:
                 y: (id_3.y as isize - offset_y) as usize,
             };
 
-            if expected_2 == grid.find_one(2).unwrap() && expected_3 == grid.find_one(3).unwrap() {
+            if expected_2 == grid.find(2).unwrap() && expected_3 == grid.find(3).unwrap() {
                 found = true;
                 break 'outer;
             }
@@ -86,7 +86,7 @@ fn find_part_2(grid: &mut Grid<usize>, id_1: Vec2, id_2: Vec2, id_3: Vec2, find:
         grid.transpose();
     }
 
-    let loc = grid.find_one(find).unwrap();
+    let loc = grid.find(find).unwrap();
 
     if found {
         Vec2 {

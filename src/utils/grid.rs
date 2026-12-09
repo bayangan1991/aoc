@@ -115,7 +115,7 @@ impl<T: PartialEq + Copy + std::fmt::Debug> Grid<T> {
         count
     }
 
-    pub fn find_one(&self, find: T) -> Option<Vec2> {
+    pub fn find(&self, find: T) -> Option<Vec2> {
         let (x_size, y_size) = self.get_size().as_tuple();
 
         for y in 0..y_size {
@@ -127,6 +127,15 @@ impl<T: PartialEq + Copy + std::fmt::Debug> Grid<T> {
         }
 
         None
+    }
+
+    pub fn find_all(&self, find: T) -> impl Iterator<Item = Vec2> + '_ {
+        self.data.iter().enumerate().flat_map(move |(y, row)| {
+            row.iter()
+                .enumerate()
+                .filter(move |&(_, &cell)| cell == find)
+                .map(move |(x, _)| Vec2 { x, y })
+        })
     }
 
     pub fn get(&self, point: Vec2) -> Option<T> {
