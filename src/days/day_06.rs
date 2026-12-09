@@ -21,7 +21,7 @@ pub fn exec(input: &str) -> (String, String) {
     let size = grid.get_size();
 
     let part_1 = grid
-        .get(Vec2 {
+        .get(&Vec2 {
             x: size.x / 2,
             y: size.y / 2,
         })

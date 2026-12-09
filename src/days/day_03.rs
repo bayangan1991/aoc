@@ -4,7 +4,7 @@ use crate::utils::vector::Vec2;
 pub fn exec(input: &str) -> (String, String) {
     let map = Grid::parse_with(input, |c| c == '#');
     let points: Vec<Vec2> = map.find_all(true).collect();
-    let is_set = |x, y| map.get(Vec2 { x, y }) == Some(true);
+    let is_set = |x, y| map.get(&Vec2 { x, y }) == Some(true);
 
     let mut part_1 = 0;
     let mut part_2 = 0;

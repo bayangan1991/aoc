@@ -119,22 +119,22 @@ impl<T: PartialEq + Copy + std::fmt::Debug> Grid<T> {
         let (x, y) = self.get_size().as_tuple();
         (
             if point.y > 0 {
-                self.get(point - Vec2 { x: 0, y: 1 })
+                self.get(&(point - Vec2 { x: 0, y: 1 }))
             } else {
                 None
             },
             if point.x < x - 1 {
-                self.get(point + Vec2 { x: 1, y: 0 })
+                self.get(&(point + Vec2 { x: 1, y: 0 }))
             } else {
                 None
             },
             if point.y < y - 1 {
-                self.get(point + Vec2 { x: 0, y: 1 })
+                self.get(&(point + Vec2 { x: 0, y: 1 }))
             } else {
                 None
             },
             if point.x > 0 {
-                self.get(point - Vec2 { x: 1, y: 0 })
+                self.get(&(point - Vec2 { x: 1, y: 0 }))
             } else {
                 None
             },
@@ -164,7 +164,7 @@ impl<T: PartialEq + Copy + std::fmt::Debug> Grid<T> {
         })
     }
 
-    pub fn get(&self, point: Vec2) -> Option<T> {
+    pub fn get(&self, point: &Vec2) -> Option<T> {
         self.data
             .get(point.y)
             .and_then(|row| row.get(point.x).copied())
