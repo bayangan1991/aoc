@@ -2,7 +2,7 @@ use crate::utils::grid::Grid;
 use crate::utils::vector::Vec2;
 
 pub fn exec(input: &str) -> (String, String) {
-    let map = Grid::parse(input);
+    let map = Grid::parse_with(input, |c| c == '#');
 
     let size = map.get_size();
 
@@ -11,7 +11,7 @@ pub fn exec(input: &str) -> (String, String) {
 
     for y in 0..size.y {
         for x in 0..size.x {
-            if map.get(Vec2 { x, y }) == Some('#') {
+            if map.get(Vec2 { x, y }) == Some(true) {
                 for diff_x in 1..size.x - x {
                     let top_right = map.get(Vec2 { x: x + diff_x, y });
                     let bottom_left = map.get(Vec2 { x, y: y + diff_x });
@@ -21,7 +21,7 @@ pub fn exec(input: &str) -> (String, String) {
                     });
 
                     match (top_right, bottom_right, bottom_left) {
-                        (Some('#'), Some('#'), Some('#')) => {
+                        (Some(true), Some(true), Some(true)) => {
                             part_1 += 1;
                         }
                         _ => {}
@@ -43,7 +43,7 @@ pub fn exec(input: &str) -> (String, String) {
                             });
 
                             match (top_right, bottom_right, bottom_left) {
-                                (Some('#'), Some('#'), Some('#')) => {
+                                (Some(true), Some(true), Some(true)) => {
                                     part_2 += 1;
                                 }
                                 _ => {}
