@@ -1,5 +1,7 @@
-pub fn exec(input: &str) -> (usize, usize) {
-    (0, 0)
+pub fn exec(input: &str) -> (String, String) {
+    !todo("Write the code here!");
+
+    ("".to_string(), "".to_string())
 }
 
 #[cfg(test)]
@@ -11,6 +13,6 @@ mod tests {
     fn example_1() {
         let input = read_input("{day}_sample");
         let result = exec(&input);
-        assert_eq!(result, (0, 0));
+        assert_eq!(result, ("".to_string(), "".to_string()));
     }
 }
