@@ -1,4 +1,5 @@
 use crate::utils::vector::Vec2;
+use std::fmt::{self, Display, Formatter};
 
 #[derive(Debug, PartialEq)]
 pub struct Grid<T> {
@@ -8,6 +9,20 @@ pub struct Grid<T> {
 impl Grid<char> {
     pub fn parse(input: &str) -> Self {
         Self::parse_with(input, |c| c)
+    }
+}
+
+impl<T: Display> Display for Grid<T> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        for (y, row) in self.data.iter().enumerate() {
+            if y > 0 {
+                writeln!(f)?;
+            }
+            for cell in row {
+                Display::fmt(cell, f)?;
+            }
+        }
+        Ok(())
     }
 }
 
@@ -177,6 +192,7 @@ mod tests {
             }
         );
     }
+
     #[test]
     fn test_transpose() {
         let mut grid = Grid {
