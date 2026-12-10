@@ -1,73 +1,107 @@
 use crate::utils::grid::Grid;
 use crate::utils::vector::Vec2;
-use std::collections::HashSet;
 
 pub fn exec(input: &str) -> (String, String) {
     let mut grid = Grid::parse(&input);
     let total = grid.data.iter().flatten().filter(|&&c| c != '#').count();
 
     // Fill the grid with everything with only a single option
-    propagate(&mut grid, total);
+    let unknowns = grid.find_all('.').collect();
+    propagate(&mut grid, total, unknowns, &mut Vec::new());
     let part_1 = value_grid(&grid).to_string();
 
     // Test each grid to see if the loop covers the grid - obstructions
-    let part_2 = search(grid, total)
-        .map(|solved| value_grid(&solved).to_string())
-        .unwrap_or_default();
+    let part_2 = if search(&mut grid, total, 0) {
+        value_grid(&grid).to_string()
+    } else {
+        String::new()
+    };
 
     (part_1, part_2)
 }
 
-fn search(mut grid: Grid<char>, total: usize) -> Option<Grid<char>> {
-    if !propagate(&mut grid, total) {
-        return None;
-    }
-
-    let Some(pos) = grid.find('.') else {
-        return (loop_len(&grid, Vec2 { x: 0, y: 0 }) == Some(total)).then_some(grid);
+/// Fills `grid` in place. Returns true (grid solved) or false (grid unchanged).
+fn search(grid: &mut Grid<char>, total: usize, from: usize) -> bool {
+    // Everything before `from` is already filled in, so don't rescan it.
+    let width = grid.get_size().x;
+    let cells = width * grid.get_size().y;
+    let Some(pos) = (from..cells)
+        .map(|i| Vec2 {
+            x: i % width,
+            y: i / width,
+        })
+        .find(|pos| grid.get(pos) == Some('.'))
+    else {
+        return loop_len(grid, Vec2 { x: 0, y: 0 }) == Some(total);
     };
 
-    for trace in possible_traces(&grid, &pos) {
-        let mut guess = grid.clone();
-        guess.data[pos.y][pos.x] = trace;
+    for trace in possible_traces(grid, &pos) {
+        // Remember every cell this guess fills, so we can undo it if it fails.
+        let mut placed = vec![pos];
+        grid.data[pos.y][pos.x] = trace;
 
-        if closes_early(&guess, pos, total) {
-            continue;
-        }
-        if let Some(solved) = search(guess, total) {
-            return Some(solved);
-        }
-    }
-
-    None
-}
-
-fn propagate(grid: &mut Grid<char>, total: usize) -> bool {
-    // For every '.' attempt to fill it with a single option
-    loop {
-        let mut changed = false;
-        let unknowns = grid.find_all('.').collect::<Vec<_>>();
-        for pos in unknowns.iter() {
-            let options = possible_traces(grid, &pos);
-            match options.len() {
-                0 => return false,
-                1 => {
-                    grid.data[pos.y][pos.x] = *options.iter().next().unwrap();
-                    if closes_early(grid, *pos, total) {
-                        return false;
-                    }
-                    changed = true;
-                }
-                _ => {}
-            }
-        }
-        if !changed {
+        let todo = neighbours(pos, grid.get_size());
+        if !closes_early(grid, pos, total)
+            && propagate(grid, total, todo, &mut placed)
+            && search(grid, total, pos.y * width + pos.x)
+        {
             return true;
         }
+
+        // Undo
+        for p in placed {
+            grid.data[p.y][p.x] = '.';
+        }
     }
+
+    false
+}
+
+fn propagate(
+    grid: &mut Grid<char>,
+    total: usize,
+    mut todo: Vec<Vec2>,
+    placed: &mut Vec<Vec2>,
+) -> bool {
+    // `todo` holds cells that might have become decidable
+    while let Some(pos) = todo.pop() {
+        if grid.get(&pos) != Some('.') {
+            continue;
+        }
+        let mut options = possible_traces(grid, &pos);
+        match (options.next(), options.next()) {
+            (None, _) => return false,
+            (Some(trace), None) => {
+                grid.data[pos.y][pos.x] = trace;
+                placed.push(pos);
+                if closes_early(grid, pos, total) {
+                    return false;
+                }
+                // Placing a tile only changes what its 4 neighbours can be
+                todo.extend(neighbours(pos, grid.get_size()));
+            }
+            _ => {}
+        }
+    }
+    true
+}
+
+fn neighbours(pos: Vec2, size: Vec2) -> Vec<Vec2> {
+    (0..4)
+        .filter_map(|facing| step(pos, facing, size))
+        .collect()
 }
 
 fn closes_early(grid: &Grid<char>, pos: Vec2, total: usize) -> bool {
+    // A tile can only close a loop if *both* of its ends are already joined to something.
+    // If either end faces a '.', skip the (potentially very long) walk.
+    let (up, right, down, left) = grid.neighbours(pos);
+    let sides = sides(grid.get(&pos).unwrap());
+    for (neighbour, side) in [(up, UP), (right, RIGHT), (down, DOWN), (left, LEFT)] {
+        if sides & side != 0 && neighbour == Some('.') {
+            return false;
+        }
+    }
     matches!(loop_len(grid, pos), Some(len) if len != total)
 }
 
@@ -128,74 +162,45 @@ fn step(pos: Vec2, facing: usize, size: Vec2) -> Option<Vec2> {
     }
 }
 
-fn possible_traces(grid: &Grid<char>, pos: &Vec2) -> HashSet<char> {
-    let mut allowed = HashSet::from(['|', '-', 'F', '7', 'L', 'J']);
+const UP: u8 = 1;
+const RIGHT: u8 = 2;
+const DOWN: u8 = 4;
+const LEFT: u8 = 8;
+
+/// Which sides of the cell a trace connects to.
+fn sides(trace: char) -> u8 {
+    match trace {
+        '|' => UP | DOWN,
+        '-' => LEFT | RIGHT,
+        'F' => RIGHT | DOWN,
+        '7' => LEFT | DOWN,
+        'L' => UP | RIGHT,
+        'J' => UP | LEFT,
+        _ => 0, // '#', '.'
+    }
+}
+
+fn possible_traces(grid: &Grid<char>, pos: &Vec2) -> impl Iterator<Item = char> + use<> {
     let (up, right, down, left) = grid.neighbours(*pos);
+    let mut must = 0; // sides we have to connect on
+    let mut cant = 0; // sides we must not connect on
 
-    match up {
-        None | Some('-') | Some('#') | Some('L') | Some('J') => {
-            // Blocks
-            allowed.remove(&'|');
-            allowed.remove(&'L');
-            allowed.remove(&'J');
+    for (neighbour, side, back) in [
+        (up, UP, DOWN),
+        (right, RIGHT, LEFT),
+        (down, DOWN, UP),
+        (left, LEFT, RIGHT),
+    ] {
+        match neighbour {
+            Some('.') => {}                                  // unknown: no constraint yet
+            Some(t) if sides(t) & back != 0 => must |= side, // it points at us
+            _ => cant |= side,                               // edge, '#', or facing away
         }
-        Some('|') | Some('F') | Some('7') => {
-            // Connects
-            allowed.remove(&'-');
-            allowed.remove(&'F');
-            allowed.remove(&'7');
-        }
-        _ => {}
     }
 
-    match down {
-        None | Some('-') | Some('#') | Some('F') | Some('7') => {
-            // Blocks
-            allowed.remove(&'|');
-            allowed.remove(&'F');
-            allowed.remove(&'7');
-        }
-        Some('|') | Some('J') | Some('L') => {
-            // Connects
-            allowed.remove(&'-');
-            allowed.remove(&'L');
-            allowed.remove(&'J');
-        }
-        _ => {}
-    }
-
-    match right {
-        None | Some('|') | Some('#') | Some('F') | Some('L') => {
-            // Blocks
-            allowed.remove(&'-');
-            allowed.remove(&'F');
-            allowed.remove(&'L');
-        }
-        Some('-') | Some('J') | Some('7') => {
-            // Connects
-            allowed.remove(&'|');
-            allowed.remove(&'7');
-            allowed.remove(&'J');
-        }
-        _ => {}
-    }
-    match left {
-        None | Some('|') | Some('#') | Some('J') | Some('7') => {
-            // Blocks
-            allowed.remove(&'-');
-            allowed.remove(&'7');
-            allowed.remove(&'J');
-        }
-        Some('-') | Some('F') | Some('L') => {
-            // Connects
-            allowed.remove(&'|');
-            allowed.remove(&'F');
-            allowed.remove(&'L');
-        }
-        _ => {}
-    }
-
-    allowed
+    ['|', '-', 'F', '7', 'L', 'J']
+        .into_iter()
+        .filter(move |&t| sides(t) & must == must && sides(t) & cant == 0)
 }
 
 fn value_grid(grid: &Grid<char>) -> usize {
