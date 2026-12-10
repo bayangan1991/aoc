@@ -1,4 +1,3 @@
-use rayon::iter::*;
 use std::time::{Duration, Instant};
 use tabled::settings::Style;
 use tabled::settings::style::HorizontalLine;
@@ -40,7 +39,7 @@ fn main() {
         || ("9", "Ryan", days::day_09::exec(&read_input("09"))),
         // endregion
     ]
-    .par_iter()
+    .iter()
     .map(|f| {
         let mut times = Vec::with_capacity(30);
         let start = Instant::now();
