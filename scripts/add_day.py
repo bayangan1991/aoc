@@ -42,7 +42,7 @@ def add_main_call(day: int) -> None:
     execs = set(lines[region_start + 1:region_end])
 
     execs.add(
-        f'        || ({day}, "Ryan", days::day_{day:02d}::exec(&read_input("{day:02d}"))),'
+        f'        || ("{day}", "Ryan", days::day_{day:02d}::exec(&read_input("{day:02d}"))),'
     )
 
     result = [*start, *sorted(filter(bool, execs)), *end]
