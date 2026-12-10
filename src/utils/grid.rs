@@ -1,7 +1,7 @@
 use crate::utils::vector::Vec2;
 use std::fmt::{self, Display, Formatter};
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 pub struct Grid<T> {
     pub data: Vec<Vec<T>>,
 }
