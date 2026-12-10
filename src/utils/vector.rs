@@ -1,6 +1,6 @@
 use std::ops::{Add, Div, Sub};
 
-#[derive(Debug, Eq, PartialEq, Hash, Copy, Clone)]
+#[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Copy, Clone)]
 pub struct Vec2<T = usize> {
     pub(crate) x: T,
     pub(crate) y: T,
@@ -9,6 +9,12 @@ pub struct Vec2<T = usize> {
 impl<T: Copy + Clone> Vec2<T> {
     pub fn as_tuple(&self) -> (T, T) {
         (self.x, self.y)
+    }
+}
+
+impl Vec2 {
+    pub fn manhattan(&self, other: &Vec2) -> usize {
+        self.x.abs_diff(other.x) + self.y.abs_diff(other.y)
     }
 }
 

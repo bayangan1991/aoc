@@ -1,4 +1,6 @@
 use crate::utils::vector::Vec2;
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
 use std::fmt::{self, Display, Formatter};
 
 #[derive(Debug, PartialEq, Clone)]
@@ -170,6 +172,77 @@ impl<T: PartialEq + Copy + std::fmt::Debug> Grid<T> {
             .and_then(|row| row.get(point.x).copied())
     }
 
+    /// In-bounds orthogonal neighbours of `point`, in N, E, S, W order.
+    pub fn adjacent(&self, point: Vec2) -> impl Iterator<Item = Vec2> {
+        let size = self.get_size();
+        [
+            point.y.checked_sub(1).map(|y| Vec2 { x: point.x, y }),
+            (point.x + 1 < size.x).then(|| Vec2 {
+                x: point.x + 1,
+                y: point.y,
+            }),
+            (point.y + 1 < size.y).then(|| Vec2 {
+                x: point.x,
+                y: point.y + 1,
+            }),
+            point.x.checked_sub(1).map(|x| Vec2 { x, y: point.y }),
+        ]
+        .into_iter()
+        .flatten()
+    }
+
+    /// Shortest orthogonal path from `start` to `dest`, avoiding any cell whose value is in
+    /// `blockers`. The returned path includes both endpoints, so its step count is `len() - 1`.
+    pub fn a_star(&self, start: Vec2, dest: Vec2, blockers: &[T]) -> Option<Vec<Vec2>> {
+        if self.get(&start).is_none() || self.get(&dest).is_none() {
+            return None;
+        }
+
+        let width = self.get_size().x;
+        let index = |p: Vec2| p.y * width + p.x;
+        let cells = width * self.data.len();
+
+        let mut g_score = vec![usize::MAX; cells];
+        let mut came_from: Vec<Option<Vec2>> = vec![None; cells];
+        let mut open = BinaryHeap::new();
+
+        g_score[index(start)] = 0;
+        open.push(Reverse((start.manhattan(&dest), start)));
+
+        while let Some(Reverse((f, current))) = open.pop() {
+            if current == dest {
+                let mut path = vec![current];
+                let mut node = current;
+                while let Some(prev) = came_from[index(node)] {
+                    path.push(prev);
+                    node = prev;
+                }
+                path.reverse();
+                return Some(path);
+            }
+
+            let g = g_score[index(current)];
+            // A cheaper route to `current` was found after this entry was queued.
+            if f > g + current.manhattan(&dest) {
+                continue;
+            }
+
+            for next in self.adjacent(current) {
+                if self.get(&next).is_some_and(|cell| blockers.contains(&cell)) {
+                    continue;
+                }
+                let tentative = g + 1;
+                if tentative < g_score[index(next)] {
+                    g_score[index(next)] = tentative;
+                    came_from[index(next)] = Some(current);
+                    open.push(Reverse((tentative + next.manhattan(&dest), next)));
+                }
+            }
+        }
+
+        None
+    }
+
     pub fn rotate(&mut self) {
         let size = self.get_size();
         let mut new_data: Vec<Vec<T>> = Vec::with_capacity(size.x);
@@ -194,6 +267,56 @@ impl<T: PartialEq + Copy + std::fmt::Debug> Grid<T> {
 #[cfg(test)]
 mod tests {
     use crate::utils::grid::Grid;
+    use crate::utils::vector::Vec2;
+
+    #[test]
+    fn test_a_star_routes_around_walls() {
+        let grid = Grid::parse(
+            "S.#....\n\
+             .##.##.\n\
+             ...#..E\n\
+             .#...#.",
+        );
+        let start = grid.find('S').unwrap();
+        let dest = grid.find('E').unwrap();
+
+        let path = grid.a_star(start, dest, &['#']).unwrap();
+
+        assert_eq!(path.first(), Some(&start));
+        assert_eq!(path.last(), Some(&dest));
+        assert_eq!(path.len() - 1, 10);
+        for step in path.windows(2) {
+            assert_eq!(step[0].manhattan(&step[1]), 1);
+        }
+        assert!(path.iter().all(|p| grid.get(p) != Some('#')));
+    }
+
+    #[test]
+    fn test_a_star_same_start_and_dest() {
+        let grid = Grid::parse("...");
+        let p = Vec2 { x: 1, y: 0 };
+        assert_eq!(grid.a_star(p, p, &['#']), Some(vec![p]));
+    }
+
+    #[test]
+    fn test_a_star_unreachable() {
+        let grid = Grid::parse("S#E\n.#.\n.#.");
+        let start = grid.find('S').unwrap();
+        let dest = grid.find('E').unwrap();
+        assert_eq!(grid.a_star(start, dest, &['#']), None);
+    }
+
+    #[test]
+    fn test_a_star_multiple_blockers() {
+        let grid = Grid::parse("S.~\n#.~\n..E");
+        let start = grid.find('S').unwrap();
+        let dest = grid.find('E').unwrap();
+        assert_eq!(
+            grid.a_star(start, dest, &['#', '~']).map(|p| p.len() - 1),
+            Some(4)
+        );
+        assert_eq!(grid.a_star(start, dest, &['.']), None);
+    }
 
     #[test]
     fn test_rotate_clockwise() {
