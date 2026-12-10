@@ -58,6 +58,25 @@ impl<T: Div<Output = T> + Copy> Div<T> for Vec2<T> {
     }
 }
 
+impl Vec2 {
+    // Step in a direction and optionaly return the new pos
+    // 0 = N, 1 = E, 2 = S, 3 = W
+    pub fn step(&self, dir: usize) -> Option<Vec2> {
+        match dir {
+            0 => self.y.checked_sub(1).map(|y| Vec2 { x: self.x, y }),
+            1 => Some(Vec2 {
+                x: self.x + 1,
+                y: self.y,
+            }),
+            2 => Some(Vec2 {
+                x: self.x,
+                y: self.y + 1,
+            }),
+            _ => self.x.checked_sub(1).map(|x| Vec2 { x, y: self.y }),
+        }
+    }
+}
+
 #[derive(Debug, Eq, PartialEq, Hash, Copy, Clone)]
 pub struct Vec3<T = usize> {
     pub x: T,

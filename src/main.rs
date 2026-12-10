@@ -37,6 +37,7 @@ fn main() {
         || ("7", "Ryan", days::day_07::exec(&read_input("07"))),
         || ("8", "Ryan", days::day_08::exec(&read_input("08"))),
         || ("9", "Ryan", days::day_09::exec(&read_input("09"))),
+        || ("10", "Ryan", days::day_10::exec(&read_input("10"))),
         // endregion
     ]
     .iter()
