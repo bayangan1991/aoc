@@ -11,7 +11,7 @@ mod tests {
 
     #[test]
     fn example_1() {
-        let input = read_input("{day}_sample");
+        let input = read_{year}("{day}_sample");
         let result = exec(&input);
         assert_eq!(result, ("".to_string(), "".to_string()));
     }
