@@ -14,10 +14,11 @@ pub fn run() -> impl Iterator<Item = Day> {
         ("3", "Ryan", || {
             aoc_2015::days::day_03::exec(&read_2015("03"))
         }),
+        //We don't talk about this one
         ("4", "Ryan", || {
             aoc_2015::days::day_04::exec(&read_2015("04"))
         }),
-        // endregion
+        // endregion,
     ];
     days.into_iter()
 }

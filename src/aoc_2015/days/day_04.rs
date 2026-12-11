@@ -1,14 +1,14 @@
 use md5::{Digest, Md5};
 
 pub fn exec(input: &str) -> (String, String) {
-    let part_1 = find(input, |r| r[0] == 0 && r[1] == 0 && r[2] < 0x10);
-    let part_2 = find(input, |r| (r[0], r[1], r[2]) == (0, 0, 0));
+    let part_1 = find(input, 282749, |r| r[0] == 0 && r[1] == 0 && r[2] < 0x10);
+    let part_2 = find(input, 9962624, |r| (r[0], r[1], r[2]) == (0, 0, 0));
 
     (part_1.to_string(), part_2.to_string())
 }
 
-fn find(key: &str, done: impl Fn(&[u8]) -> bool) -> u64 {
-    (1..)
+fn find(key: &str, start: u64, done: impl Fn(&[u8]) -> bool) -> u64 {
+    (start..)
         .find(|n| done(&Md5::digest(format!("{key}{n}"))))
         .unwrap()
 }
