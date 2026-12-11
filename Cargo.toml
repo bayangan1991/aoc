@@ -9,3 +9,5 @@ members = ["src/shared"]
 [dependencies]
 shared = { path = "src/shared" }
 itertools = "0.15.0"
+clap = { version = "4.6.10", features = ["derive"] }
+jiff = "1.1.1"

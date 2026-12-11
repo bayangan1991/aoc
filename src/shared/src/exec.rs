@@ -22,8 +22,15 @@ struct Result {
     part_b: String,
 }
 
-pub fn exec(days: impl Iterator<Item = Day>) {
+pub fn exec(days: impl Iterator<Item = Day>, only_day: Option<u16>) {
     let mut results = days
+        .filter(|&day| {
+            if let Some(only) = only_day {
+                format!("{:02}", only) == day.0
+            } else {
+                true
+            }
+        })
         .map(|(day, author, f)| {
             let mut times = Vec::with_capacity(300);
             let start = Instant::now();
