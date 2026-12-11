@@ -2,8 +2,8 @@ use std::ops::{Add, Div, Sub};
 
 #[derive(Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Copy, Clone)]
 pub struct Vec2<T = usize> {
-    pub(crate) x: T,
-    pub(crate) y: T,
+    pub x: T,
+    pub y: T,
 }
 
 impl<T: Copy + Clone> Vec2<T> {

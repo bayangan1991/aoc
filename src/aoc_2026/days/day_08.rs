@@ -62,19 +62,19 @@ fn get_character_at(index: usize, seed: &str, cache: &mut HashMap<usize, char>) 
 
 #[cfg(test)]
 mod tests {
-    use crate::days::day_08::{exec, parse};
-    use crate::utils::file::read_input;
+    use super::*;
+    use crate::aoc_2026::util::read_2026;
 
     #[test]
     fn test_parse() {
-        let input = read_input("08_sample");
+        let input = read_2026("08_sample");
         let result = parse(&input);
         assert_eq!(result, ("abcde".to_string(), 60, 8));
     }
 
     #[test]
     fn example_1() {
-        let input = read_input("08_sample");
+        let input = read_2026("08_sample");
         let result = exec(&input);
         assert_eq!(result, ("dceacbed".to_string(), "edebcaac".to_string()));
     }

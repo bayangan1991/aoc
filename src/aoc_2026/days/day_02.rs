@@ -46,7 +46,7 @@ fn solve(input: &Vec<usize>) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use crate::days::day_02::exec;
+    use super::*;
 
     #[test]
     fn example_1() {

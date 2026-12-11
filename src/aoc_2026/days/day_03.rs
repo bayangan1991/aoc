@@ -1,5 +1,5 @@
-use crate::utils::grid::Grid;
-use crate::utils::vector::Vec2;
+use shared::grid::Grid;
+use shared::vector::Vec2;
 
 pub fn exec(input: &str) -> (String, String) {
     let map = Grid::parse_with(input, |c| c == '#');
@@ -40,12 +40,12 @@ pub fn exec(input: &str) -> (String, String) {
 
 #[cfg(test)]
 mod tests {
-    use crate::days::day_03::exec;
-    use crate::utils::file::read_input;
+    use super::*;
+    use crate::aoc_2026::util::read_2026;
 
     #[test]
     fn example_1() {
-        let input = read_input("03_sample");
+        let input = read_2026("03_sample");
         let result = exec(&input);
         assert_eq!(result, ("0".to_string(), "6".to_string()));
     }

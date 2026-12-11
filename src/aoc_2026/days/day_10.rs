@@ -1,6 +1,6 @@
-use crate::utils::grid::Grid;
-use crate::utils::vector::Vec2;
 use itertools::Itertools;
+use shared::grid::Grid;
+use shared::vector::Vec2;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, VecDeque};
 
@@ -202,12 +202,11 @@ fn a_star(mazes: &[Maze]) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
-    use crate::days::day_10::exec;
-    use crate::utils::file::read_input;
-
+    use super::*;
+    use crate::aoc_2026::util::read_2026;
     #[test]
     fn example_1() {
-        let input = read_input("10_sample");
+        let input = read_2026("10_sample");
         let result = exec(&input);
         assert_eq!(result, ("48384".to_string(), "11424".to_string()));
     }

@@ -1,4 +1,4 @@
-use crate::utils::vector::Vec2;
+use crate::vector::Vec2;
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 use std::fmt::{self, Display, Formatter};
@@ -266,8 +266,7 @@ impl<T: PartialEq + Copy + std::fmt::Debug> Grid<T> {
 
 #[cfg(test)]
 mod tests {
-    use crate::utils::grid::Grid;
-    use crate::utils::vector::Vec2;
+    use super::*;
 
     #[test]
     fn test_a_star_routes_around_walls() {

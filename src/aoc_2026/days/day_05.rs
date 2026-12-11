@@ -73,12 +73,12 @@ fn as_oct(mut x: usize) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use crate::days::day_05::{as_oct, exec, sub_ab};
-    use crate::utils::file::read_input;
+    use super::*;
+    use crate::aoc_2026::util::read_2026;
 
     #[test]
     fn example_1() {
-        let input = read_input("05_sample");
+        let input = read_2026("05_sample");
         let result = exec(&input);
         assert_eq!(result, ("27059".to_string(), "41879145".to_string()));
     }

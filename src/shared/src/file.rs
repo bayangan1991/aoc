@@ -1,7 +1,7 @@
 use std::fs;
 
-pub fn read_input(name: &str) -> String {
-    let filepath = format!("inputs/{}", name);
+pub fn read_input(year: usize, name: &str) -> String {
+    let filepath = format!("inputs/{}/{}", year, name);
     let err = format!("Unable to find '{filepath}'");
     fs::read_to_string(filepath).expect(&err)
 }
@@ -12,7 +12,7 @@ mod tests {
 
     #[test]
     fn test_read_input() {
-        let input = read_input("sample");
+        let input = read_input(2026, "sample");
         assert_eq!(input, "hello world!");
     }
 }

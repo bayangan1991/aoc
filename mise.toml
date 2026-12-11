@@ -3,4 +3,5 @@ ruff = "latest"
 uv = "latest"
 
 [tasks]
-aoc = 'uv run --script scripts/add_day.py'
+add-day = 'uv run --script scripts/add_day.py'
+lint-scripts = "ruff check scripts --fix && ruff format scripts"

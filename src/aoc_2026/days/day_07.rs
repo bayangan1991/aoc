@@ -1,4 +1,4 @@
-use crate::utils::vector::Vec2;
+use shared::vector::Vec2;
 use std::collections::HashMap;
 
 #[derive(Debug, Copy, Clone)]
@@ -266,12 +266,12 @@ fn solve_linear(lines: &[(String, Instruction)], target: &str) -> Option<Vec2<i6
 
 #[cfg(test)]
 mod tests {
-    use crate::days::day_07::exec;
-    use crate::utils::file::read_input;
+    use super::*;
+    use crate::aoc_2026::util::read_2026;
 
     #[test]
     fn example_1() {
-        let input = read_input("07_sample");
+        let input = read_2026("07_sample");
         let result = exec(&input);
         assert_eq!(result, ("10185,13797".to_string(), "".to_string()));
     }

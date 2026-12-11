@@ -1,5 +1,5 @@
-use crate::utils::grid::Grid;
-use crate::utils::vector::Vec2;
+use shared::grid::Grid;
+use shared::vector::Vec2;
 
 pub fn exec(input: &str) -> (String, String) {
     let mut grid = Grid::parse(&input);
@@ -228,12 +228,12 @@ fn value_grid(grid: &Grid<char>) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use crate::days::day_09::exec;
-    use crate::utils::file::read_input;
+    use super::*;
+    use crate::aoc_2026::util::read_2026;
 
     #[test]
     fn example_1() {
-        let input = read_input("09_sample");
+        let input = read_2026("09_sample");
         let result = exec(&input);
         assert_eq!(result, ("1853455".to_string(), "2663193".to_string()));
     }
