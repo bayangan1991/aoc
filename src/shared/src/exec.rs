@@ -1,3 +1,4 @@
+use crate::types::Day;
 use std::time::{Duration, Instant};
 use tabled::settings::Style;
 use tabled::settings::style::HorizontalLine;
@@ -21,14 +22,12 @@ struct Result {
     part_b: String,
 }
 
-pub fn exec(
-    days: impl Iterator<Item = &'static fn() -> (&'static str, &'static str, (String, String))>,
-) {
-    let mut result = days
-        .map(|f| {
+pub fn exec(days: impl Iterator<Item = Day>) {
+    let mut results = days
+        .map(|(day, author, f)| {
             let mut times = Vec::with_capacity(300);
             let start = Instant::now();
-            let (day, author, result) = f();
+            let result = f();
             let duration = start.elapsed().as_micros();
 
             let run_count = 1.max(300.min(1000000 / duration.max(1))) as usize;
@@ -55,7 +54,7 @@ pub fn exec(
         .collect::<Vec<_>>();
 
     let total = |field: fn(&Result) -> Duration| {
-        result
+        results
             .iter()
             .filter(|r| r.author == "Ryan")
             .map(field)
@@ -73,13 +72,13 @@ pub fn exec(
         part_a: "".to_string(),
         part_b: "".to_string(),
     };
-    result.push(subtotal);
+    results.push(subtotal);
 
     // Row 0 is the header, so the subtotal (last row) sits at index result.len().
     // A horizontal line at index N is drawn above row N.
     let separator = HorizontalLine::full('─', '┼', '├', '┤');
-    let mut table = Table::new(&result);
-    table.with(Style::rounded().horizontals([(1, separator), (result.len(), separator)]));
+    let mut table = Table::new(&results);
+    table.with(Style::rounded().horizontals([(1, separator), (results.len(), separator)]));
 
     println!("{}", table);
 }
