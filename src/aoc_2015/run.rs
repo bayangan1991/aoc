@@ -6,6 +6,7 @@ pub fn run() -> impl Iterator<Item = Day> {
     let days: [Day; _] = [
         // region: Exec
 ("1", "Ryan", || aoc_2015::days::day_01::exec(&read_2015("01"))),
+("2", "Ryan", || aoc_2015::days::day_02::exec(&read_2015("02"))),
         // endregion
     ];
     days.into_iter()
