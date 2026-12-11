@@ -37,10 +37,10 @@ def add_main_call(year: int, day: int) -> None:
             break
     start = lines[: region_start + 1]
     end = lines[region_end:]
-    execs = set(lines[region_start + 1 : region_end])
+    execs = set(lines[region_start + 1: region_end])
 
     execs.add(
-        f'        || ("{day}", "Ryan", aoc_{year}::days::day_{day:02d}::exec(&read_{year}("{day:02d}"))),'
+        f'        ("{day}", "Ryan", || aoc_{year}::days::day_{day:02d}::exec(&read_{year}("{day:02d}"))),'
     )
 
     result = [*start, *sorted(filter(bool, execs)), *end]
