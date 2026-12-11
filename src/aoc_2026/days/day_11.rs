@@ -1,9 +1,13 @@
+use std::collections::HashMap;
+
 pub fn exec(input: &str) -> (String, String) {
     let instructions = input.lines().map(parse).collect::<Vec<_>>();
 
     let part_1 = apply_instructions(2026, &instructions);
 
-    (part_1.to_string(), "".to_string())
+    let part_2 = narrow_inf(2026, &instructions);
+
+    (part_1.to_string(), part_2.to_string())
 }
 
 fn apply_instructions(start: i64, instructions: &[Instruction]) -> i64 {
@@ -32,6 +36,77 @@ fn apply_instructions(start: i64, instructions: &[Instruction]) -> i64 {
     }
 
     result
+}
+
+fn narrow_inf(target: i64, instructions: &[Instruction]) -> i64 {
+    // Let's assume we can fit the correct numbers in an i64
+    let mut ranges = HashMap::from([((i64::MIN, i64::MAX), 1)]);
+
+    // For each instruction count what ranges survive
+    for instruction in instructions {
+        let mut new_ranges = HashMap::new();
+
+        let mut maybes;
+        for ((low, high), count) in &ranges {
+            // Range splits if we have a condition
+            if let Some((cond, op)) = instruction.condition {
+                match cond {
+                    '<' => {
+                        maybes = vec![
+                            (*low, *high.min(&(op - 1)), true),
+                            (*low.max(&op), *high, false),
+                        ]
+                    }
+                    _ => {
+                        maybes = vec![
+                            (*low.max(&(op + 1)), *high, true),
+                            (*low, *high.min(&op), false),
+                        ]
+                    }
+                }
+            } else {
+                maybes = vec![(*low, *high, true)]
+            }
+
+            for (min, max, passed) in maybes {
+                if min > max {
+                    continue;
+                }
+
+                let (min, max) = if passed {
+                    if instruction.sub {
+                        (
+                            instruction.op.checked_sub(max).unwrap_or(i64::MIN),
+                            instruction.op.checked_sub(min).unwrap_or(i64::MAX),
+                        )
+                    } else {
+                        (
+                            instruction.op.checked_add(min).unwrap_or(i64::MIN),
+                            instruction.op.checked_add(max).unwrap_or(i64::MAX),
+                        )
+                    }
+                } else {
+                    (min, max)
+                };
+
+                *new_ranges.entry((min, max)).or_insert(0) += count;
+            }
+        }
+
+        ranges = new_ranges;
+    }
+
+    // Sum how many times the final range finds the target
+    ranges
+        .iter()
+        .map(|((low, high), count)| {
+            if low <= &target && &target <= high {
+                *count
+            } else {
+                0
+            }
+        })
+        .sum()
 }
 
 struct Instruction {
@@ -86,6 +161,6 @@ mod tests {
     fn example_1() {
         let input = read_2026("11_sample");
         let result = exec(&input);
-        assert_eq!(result, ("3545".to_string(), "".to_string()));
+        assert_eq!(result, ("3545".to_string(), "40".to_string()));
     }
 }
