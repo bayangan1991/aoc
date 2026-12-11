@@ -7,11 +7,11 @@ pub fn exec(input: &str) -> (String, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::aoc_{year}::util::read_{year};
+    use crate::aoc_${year}::util::read_${year};
 
     #[test]
     fn example_1() {
-        let input = read_{year}("{day}_sample");
+        let input = read_${year}("${day}_sample");
         let result = exec(&input);
         assert_eq!(result, ("".to_string(), "".to_string()));
     }

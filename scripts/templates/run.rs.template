@@ -1,0 +1,11 @@
+use crate::aoc_${year};
+use crate::aoc_${year}::util::read_${year};
+use shared::types::Day;
+
+pub fn run() -> impl Iterator<Item = Day> {
+    let days: [Day; _] = [
+        // region: Exec
+        // endregion
+    ];
+    days.into_iter()
+}
