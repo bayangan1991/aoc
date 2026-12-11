@@ -1,6 +1,7 @@
 use clap::Parser;
 use jiff::ZonedDateTime;
 use shared::exec;
+mod aoc_2015;
 mod aoc_2026;
 
 #[derive(Parser)]
@@ -14,7 +15,6 @@ struct Cli {
 
 fn main() {
     let args = Cli::parse();
-    let run_2026 = aoc_2026::run::run();
 
     let now = ZonedDateTime::now();
 
@@ -24,7 +24,8 @@ fn main() {
     };
 
     match year {
-        2026 => exec::exec(run_2026, args.day),
+        2015 => exec::exec(aoc_2015::run::run(), args.day),
+        2026 => exec::exec(aoc_2026::run::run(), args.day),
         _ => {}
     };
 }
