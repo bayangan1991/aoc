@@ -58,21 +58,31 @@ impl<T: Div<Output = T> + Copy> Div<T> for Vec2<T> {
     }
 }
 
-impl Vec2 {
-    // Step in a direction and optionaly return the new pos
+pub trait GridCoord: Copy {
+    fn inc(self) -> Option<Self>;
+    fn dec(self) -> Option<Self>;
+}
+
+macro_rules! impl_grid_coord {
+      ($($t:ty),*) => {$(
+          impl GridCoord for $t {
+              fn inc(self) -> Option<Self> { self.checked_add(1) }
+              fn dec(self) -> Option<Self> { self.checked_sub(1) }
+          }
+      )*};
+  }
+impl_grid_coord!(u8, u16, u32, u64, usize, i8, i16, i32, i64, isize);
+
+impl<T: GridCoord> Vec2<T> {
+    // Step in a direction and optionally return the new pos
     // 0 = N, 1 = E, 2 = S, 3 = W
-    pub fn step(&self, dir: usize) -> Option<Vec2> {
+    pub fn step(&self, dir: usize) -> Option<Vec2<T>> {
+        let Vec2 { x, y } = *self;
         match dir {
-            0 => self.y.checked_sub(1).map(|y| Vec2 { x: self.x, y }),
-            1 => Some(Vec2 {
-                x: self.x + 1,
-                y: self.y,
-            }),
-            2 => Some(Vec2 {
-                x: self.x,
-                y: self.y + 1,
-            }),
-            _ => self.x.checked_sub(1).map(|x| Vec2 { x, y: self.y }),
+            0 => y.dec().map(|y| Vec2 { x, y }),
+            1 => x.inc().map(|x| Vec2 { x, y }),
+            2 => y.inc().map(|y| Vec2 { x, y }),
+            _ => x.dec().map(|x| Vec2 { x, y }),
         }
     }
 }
