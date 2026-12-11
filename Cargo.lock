@@ -8,7 +8,6 @@ version = "0.1.0"
 dependencies = [
  "itertools",
  "shared",
- "tabled",
 ]
 
 [[package]]
@@ -76,6 +75,9 @@ dependencies = [
 [[package]]
 name = "shared"
 version = "0.1.0"
+dependencies = [
+ "tabled",
+]
 
 [[package]]
 name = "syn"

@@ -9,4 +9,3 @@ members = ["src/shared"]
 [dependencies]
 shared = { path = "src/shared" }
 itertools = "0.15.0"
-tabled = "0.22.0"
