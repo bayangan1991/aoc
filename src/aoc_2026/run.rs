@@ -35,6 +35,9 @@ pub fn run() -> impl Iterator<Item = Day> {
         ("10", "Ryan", || {
             aoc_2026::days::day_10::exec(&read_2026("10"))
         }),
+        ("11", "Ryan", || {
+            aoc_2026::days::day_11::exec(&read_2026("11"))
+        }),
         // endregion
     ];
     days.into_iter()
