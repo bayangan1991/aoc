@@ -12,3 +12,5 @@ itertools = "0.15.0"
 clap = { version = "4.6.10", features = ["derive"] }
 jiff = "1.1.1"
 md-5 = "0.11.0"
+rayon = "1.12.0"
+image = "0.25.10"

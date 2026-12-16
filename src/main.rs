@@ -2,6 +2,7 @@ use clap::Parser;
 use jiff::ZonedDateTime;
 use shared::exec;
 mod aoc_2015;
+mod aoc_2025;
 mod aoc_2026;
 
 #[derive(Parser)]
@@ -25,6 +26,7 @@ fn main() {
 
     match year {
         2015 => exec::exec(aoc_2015::run::run(), args.day),
+        2025 => exec::exec(aoc_2025::run::run(), args.day),
         2026 => exec::exec(aoc_2026::run::run(), args.day),
         _ => {}
     };
